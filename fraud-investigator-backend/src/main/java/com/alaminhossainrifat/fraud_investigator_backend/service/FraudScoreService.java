@@ -93,15 +93,14 @@ public class FraudScoreService {
         return sb.toString();
     }
 
+//    @SuppressWarnings("unchecked")
     @SuppressWarnings("unchecked")
     private Integer callAiApi(String prompt) {
         try {
-            // Build request headers
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.setBearerAuth(apiKey);
 
-            // Build request body (OpenRouter format)
             Map<String, Object> requestBody = Map.of(
                     "model", model,
                     "messages", List.of(
@@ -111,29 +110,31 @@ public class FraudScoreService {
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
-            // Call API
             ResponseEntity<Map> response = restTemplate.postForEntity(
                     apiUrl, entity, Map.class);
 
-            // Parse response
-            // OpenRouter response: choices[0].message.content
             var choices = (List<Map<String, Object>>) response.getBody().get("choices");
-            String content = (String) ((Map<String, Object>)
+            String rawContent = (String) ((Map<String, Object>)
                     choices.get(0).get("message")).get("content");
 
-            // Clean JSON from response
-            content = content.trim();
-            if (content.startsWith("```")) {
-                content = content.replaceAll("```json|```", "").trim();
+            // Debug log
+            System.out.println("=== AI RAW RESPONSE ===");
+            System.out.println(rawContent);
+            System.out.println("=======================");
+
+            // Clean JSON
+            String cleaned = rawContent.trim();
+            if (cleaned.startsWith("```")) {
+                cleaned = cleaned.replaceAll("```json|```", "").trim();
             }
 
-            // Parse JSON manually
             var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
-            var jsonNode = objectMapper.readTree(content);
+            var jsonNode = objectMapper.readTree(cleaned);
             return jsonNode.get("fraud_score").asInt();
 
         } catch (Exception e) {
-            // If AI fails, calculate score from flags manually
+            System.err.println("AI API Error: " + e.getMessage());
+            e.printStackTrace();
             return calculateFallbackScore();
         }
     }
