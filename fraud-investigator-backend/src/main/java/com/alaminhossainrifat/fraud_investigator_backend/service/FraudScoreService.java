@@ -48,11 +48,14 @@ public class FraudScoreService {
         // Build prompt
         String prompt = buildPrompt(claim, flags, previousClaims, previousFrauds);
 
-        // Call OpenRouter API
-        Integer score = callAiApi(prompt);
+        // Get score AND reasoning
+        Map<String, Object> aiResult = callAiApi(prompt);
+        Integer score = (Integer) aiResult.get("score");
+        String reasoning = (String) aiResult.get("reasoning");
 
-        // Update fraud score in DB
+        // Save both
         claim.setFraudScore(score);
+        claim.setFraudReasoning(reasoning);
         return claimRepository.save(claim);
     }
 
@@ -93,9 +96,9 @@ public class FraudScoreService {
         return sb.toString();
     }
 
-//    @SuppressWarnings("unchecked")
+    //    @SuppressWarnings("unchecked")
     @SuppressWarnings("unchecked")
-    private Integer callAiApi(String prompt) {
+    private Map<String, Object> callAiApi(String prompt) {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -117,12 +120,10 @@ public class FraudScoreService {
             String rawContent = (String) ((Map<String, Object>)
                     choices.get(0).get("message")).get("content");
 
-            // Debug log
             System.out.println("=== AI RAW RESPONSE ===");
             System.out.println(rawContent);
             System.out.println("=======================");
 
-            // Clean JSON
             String cleaned = rawContent.trim();
             if (cleaned.startsWith("```")) {
                 cleaned = cleaned.replaceAll("```json|```", "").trim();
@@ -130,12 +131,18 @@ public class FraudScoreService {
 
             var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
             var jsonNode = objectMapper.readTree(cleaned);
-            return jsonNode.get("fraud_score").asInt();
+
+            int score = jsonNode.get("fraud_score").asInt();
+            String reasoning = jsonNode.has("reasoning")
+                    ? jsonNode.get("reasoning").asText()
+                    : "No reasoning provided";
+
+            return Map.of("score", score, "reasoning", reasoning);
 
         } catch (Exception e) {
             System.err.println("AI API Error: " + e.getMessage());
             e.printStackTrace();
-            return calculateFallbackScore();
+            return Map.of("score", 50, "reasoning", "AI analysis failed, fallback score applied");
         }
     }
 

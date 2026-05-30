@@ -27,6 +27,10 @@ public class Claim {
     @Column(nullable = false)
     private String vehicleNumber;
 
+    // AI reasoning for fraud score
+    @Column(columnDefinition = "TEXT")
+    private String fraudReasoning;
+
     private String chassisNumber;
     private LocalDate accidentDate;
     private String accidentLocation;
