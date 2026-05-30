@@ -1,5 +1,6 @@
 package com.alaminhossainrifat.fraud_investigator_backend.security;
 
+import com.alaminhossainrifat.fraud_investigator_backend.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

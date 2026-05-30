@@ -1,4 +1,4 @@
-package com.alaminhossainrifat.fraud_investigator_backend.security;
+package com.alaminhossainrifat.fraud_investigator_backend.service;
 
 import com.alaminhossainrifat.fraud_investigator_backend.entity.User;
 import com.alaminhossainrifat.fraud_investigator_backend.repository.UserRepository;

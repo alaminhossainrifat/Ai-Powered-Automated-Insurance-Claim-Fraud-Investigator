@@ -1,4 +1,4 @@
-package com.alaminhossainrifat.fraud_investigator_backend.security;
+package com.alaminhossainrifat.fraud_investigator_backend.service;
 
 import com.alaminhossainrifat.fraud_investigator_backend.dto.ClaimRequest;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.Claim;
@@ -10,6 +10,7 @@ import com.alaminhossainrifat.fraud_investigator_backend.repository.UserReposito
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
@@ -19,6 +20,8 @@ public class ClaimService {
     private final ClaimRepository claimRepository;
     private final UserRepository userRepository;
     private final FraudFlagRepository fraudFlagRepository;
+    private final EmailService emailService;
+
 
     // Create new claim for currently logged-in user
     public Claim createClaim(ClaimRequest request) {
@@ -38,7 +41,14 @@ public class ClaimService {
                 .accidentLocation(request.getAccidentLocation())
                 .build();
 
-        return claimRepository.save(claim);
+        Claim saved = claimRepository.save(claim);
+
+        // Send confirmation email
+        emailService.sendClaimSubmittedEmail(saved);
+
+        return saved;
+
+//        return claimRepository.save(claim);
     }
 
     // Get single claim by id
@@ -69,7 +79,14 @@ public class ClaimService {
                 .orElseThrow(() -> new RuntimeException("Claim not found: " + claimId));
 
         claim.setStatus(status);
-        return claimRepository.save(claim);
+
+        Claim updated = claimRepository.save(claim);
+
+        // Send status update email
+        emailService.sendClaimStatusUpdateEmail(updated);
+
+        return updated;
+//        return claimRepository.save(claim);
     }
 
     // Get full fraud report for a claim

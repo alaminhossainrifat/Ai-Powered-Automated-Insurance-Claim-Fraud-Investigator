@@ -2,7 +2,7 @@ package com.alaminhossainrifat.fraud_investigator_backend.controller;
 
 import com.alaminhossainrifat.fraud_investigator_backend.dto.ClaimRequest;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.Claim;
-import com.alaminhossainrifat.fraud_investigator_backend.security.ClaimService;
+import com.alaminhossainrifat.fraud_investigator_backend.service.ClaimService;
 import com.alaminhossainrifat.fraud_investigator_backend.service.FraudScoreService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

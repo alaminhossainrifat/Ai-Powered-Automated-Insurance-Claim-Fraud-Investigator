@@ -1,5 +1,6 @@
 package com.alaminhossainrifat.fraud_investigator_backend.security;
 
+import com.alaminhossainrifat.fraud_investigator_backend.service.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
