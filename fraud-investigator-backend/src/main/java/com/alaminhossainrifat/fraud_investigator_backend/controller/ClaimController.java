@@ -3,6 +3,7 @@ package com.alaminhossainrifat.fraud_investigator_backend.controller;
 import com.alaminhossainrifat.fraud_investigator_backend.dto.ClaimRequest;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.Claim;
 import com.alaminhossainrifat.fraud_investigator_backend.security.ClaimService;
+import com.alaminhossainrifat.fraud_investigator_backend.service.FraudScoreService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.util.Map;
 public class ClaimController {
 
     private final ClaimService claimService;
+    private final FraudScoreService fraudScoreService;
 
     // Any authenticated user can create a claim
     @PostMapping
@@ -56,5 +58,11 @@ public class ClaimController {
     @GetMapping("/{id}/report")
     public ResponseEntity<Map<String, Object>> getFraudReport(@PathVariable Long id) {
         return ResponseEntity.ok(claimService.getFraudReport(id));
+    }
+
+    // Analyze fraud score using AI
+    @PostMapping("/{claimId}/analyze")
+    public ResponseEntity<Claim> analyzeFraud(@PathVariable Long claimId) {
+        return ResponseEntity.ok(fraudScoreService.analyzeFraud(claimId));
     }
 }
