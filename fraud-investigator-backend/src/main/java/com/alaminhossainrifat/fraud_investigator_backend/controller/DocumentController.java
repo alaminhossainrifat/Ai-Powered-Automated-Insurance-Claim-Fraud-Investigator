@@ -1,5 +1,6 @@
 package com.alaminhossainrifat.fraud_investigator_backend.controller;
 
+import com.alaminhossainrifat.fraud_investigator_backend.dto.ApiResponse;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.Document;
 import com.alaminhossainrifat.fraud_investigator_backend.service.DocumentService;
 import com.alaminhossainrifat.fraud_investigator_backend.service.OcrService;
@@ -17,20 +18,20 @@ public class DocumentController {
     private final OcrService ocrService;
 
     @PostMapping("/{claimId}/documents/upload")
-    public ResponseEntity<Document> uploadDocument(
+    public ResponseEntity<ApiResponse<Document>> uploadDocument(
             @PathVariable Long claimId,
             @RequestParam("file") MultipartFile file,
             @RequestParam("documentType") Document.DocumentType documentType) {
-
-        Document saved = documentService.uploadDocument(claimId, file, documentType);
-        return ResponseEntity.ok(saved);
+        return ResponseEntity.ok(
+                ApiResponse.success(documentService.uploadDocument(claimId, file, documentType),
+                        "Document uploaded successfully"));
     }
 
     @PostMapping("/{claimId}/documents/{documentId}/extract-text")
-    public ResponseEntity<Document> extractText(
+    public ResponseEntity<ApiResponse<Document>> extractText(
             @PathVariable Long claimId,
             @PathVariable Long documentId) {
-        Document document = ocrService.extractText(documentId);
-        return ResponseEntity.ok(document);
+        return ResponseEntity.ok(
+                ApiResponse.success(ocrService.extractText(documentId), "Text extracted successfully"));
     }
 }

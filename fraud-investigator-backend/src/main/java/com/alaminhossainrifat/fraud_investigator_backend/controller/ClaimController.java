@@ -1,5 +1,6 @@
 package com.alaminhossainrifat.fraud_investigator_backend.controller;
 
+import com.alaminhossainrifat.fraud_investigator_backend.dto.ApiResponse;
 import com.alaminhossainrifat.fraud_investigator_backend.dto.ClaimRequest;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.Claim;
 import com.alaminhossainrifat.fraud_investigator_backend.service.ClaimService;
@@ -22,47 +23,56 @@ public class ClaimController {
 
     // Any authenticated user can create a claim
     @PostMapping
-    public ResponseEntity<Claim> createClaim(@Valid @RequestBody ClaimRequest request) {
-        return ResponseEntity.ok(claimService.createClaim(request));
+    public ResponseEntity<ApiResponse<Claim>> createClaim(
+            @Valid @RequestBody ClaimRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.createClaim(request), "Claim created successfully"));
     }
 
     // Get single claim
     @GetMapping("/{id}")
-    public ResponseEntity<Claim> getClaim(@PathVariable Long id) {
-        return ResponseEntity.ok(claimService.getClaimById(id));
+    public ResponseEntity<ApiResponse<Claim>> getClaim(@PathVariable Long id) {
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.getClaimById(id), "Claim fetched successfully"));
     }
 
     // Admin only — get all claims
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<Claim>> getAllClaims() {
-        return ResponseEntity.ok(claimService.getAllClaims());
+    public ResponseEntity<ApiResponse<List<Claim>>> getAllClaims() {
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.getAllClaims(), "All claims fetched successfully"));
     }
 
     // Get current user's claims
     @GetMapping("/my-claims")
-    public ResponseEntity<List<Claim>> getMyClaims() {
-        return ResponseEntity.ok(claimService.getMyclaims());
+    public ResponseEntity<ApiResponse<List<Claim>>> getMyClaims() {
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.getMyclaims(), "My claims fetched successfully"));
     }
 
     // Admin/Investigator only — update status
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR')")
-    public ResponseEntity<Claim> updateStatus(
+    public ResponseEntity<ApiResponse<Claim>> updateStatus(
             @PathVariable Long id,
             @RequestParam Claim.ClaimStatus status) {
-        return ResponseEntity.ok(claimService.updateClaimStatus(id, status));
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.updateClaimStatus(id, status), "Status updated successfully"));
     }
 
     // Get full fraud report
     @GetMapping("/{id}/report")
-    public ResponseEntity<Map<String, Object>> getFraudReport(@PathVariable Long id) {
-        return ResponseEntity.ok(claimService.getFraudReport(id));
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getFraudReport(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(
+                ApiResponse.success(claimService.getFraudReport(id), "Fraud report fetched successfully"));
     }
 
     // Analyze fraud score using AI
     @PostMapping("/{claimId}/analyze")
-    public ResponseEntity<Claim> analyzeFraud(@PathVariable Long claimId) {
-        return ResponseEntity.ok(fraudScoreService.analyzeFraud(claimId));
+    public ResponseEntity<ApiResponse<Claim>> analyzeFraud(@PathVariable Long claimId) {
+        return ResponseEntity.ok(
+                ApiResponse.success(fraudScoreService.analyzeFraud(claimId), "Fraud analysis completed"));
     }
 }

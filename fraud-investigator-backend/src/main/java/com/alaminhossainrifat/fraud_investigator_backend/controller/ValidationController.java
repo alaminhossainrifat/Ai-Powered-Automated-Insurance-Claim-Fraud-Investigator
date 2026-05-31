@@ -1,5 +1,6 @@
 package com.alaminhossainrifat.fraud_investigator_backend.controller;
 
+import com.alaminhossainrifat.fraud_investigator_backend.dto.ApiResponse;
 import com.alaminhossainrifat.fraud_investigator_backend.entity.FraudFlag;
 import com.alaminhossainrifat.fraud_investigator_backend.service.ValidationService;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +16,10 @@ public class ValidationController {
     private final ValidationService validationService;
 
     @PostMapping("/{claimId}/validate")
-    public ResponseEntity<List<FraudFlag>> validateClaim(@PathVariable Long claimId) {
-        List<FraudFlag> flags = validationService.validateClaim(claimId);
-        return ResponseEntity.ok(flags);
+    public ResponseEntity<ApiResponse<List<FraudFlag>>> validateClaim(
+            @PathVariable Long claimId) {
+        return ResponseEntity.ok(
+                ApiResponse.success(validationService.validateClaim(claimId),
+                        "Validation completed successfully"));
     }
 }
