@@ -15,6 +15,10 @@ export class AuthService {
         if (stored) this.currentUser.set(JSON.parse(stored));
     }
 
+    register(name: string, email: string, password: string): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/auth/register`, { name, email, password });
+    }
+
     login(email: string, password: string): Observable<any> {
         return this.http.post<any>(`${this.apiUrl}/auth/login`, { email, password })
             .pipe(tap(response => {

@@ -1,0 +1,51 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+  <mat-card class="w-full max-w-md p-8">
+    <mat-card-header class="mb-6">
+      <mat-card-title class="text-2xl font-bold">Create Account</mat-card-title>
+      <mat-card-subtitle>Register to the Insurance Fraud System</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field class="w-full mb-4">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="name" type="text">
+          @if (form.get('name')?.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="w-full mb-4">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" type="email">
+          @if (form.get('email')?.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (form.get('email')?.hasError('email')) {
+            <mat-error>Invalid email format</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="w-full mb-6">
+          <mat-label>Password</mat-label>
+          <input matInput formControlName="password" type="password">
+          @if (form.get('password')?.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+          }
+          @if (form.get('password')?.hasError('minlength')) {
+            <mat-error>Minimum 6 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" class="w-full" type="submit">
+          Register
+        </button>
+      </form>
+
+      <p class="text-center mt-4 text-sm text-gray-600">
+        Already have an account?
+        <a routerLink="/login" class="text-blue-600 font-semibold">Login</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</div>
