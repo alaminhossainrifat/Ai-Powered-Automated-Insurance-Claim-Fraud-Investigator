@@ -1,1 +1,127 @@
-<p>new-claim works!</p>
+<div class="min-h-screen bg-gray-100 p-6">
+    <div class="max-w-3xl mx-auto">
+
+        <!-- Header -->
+        <div class="flex items-center gap-4 mb-6">
+            <a routerLink="/dashboard">
+                <button mat-icon-button>
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+            </a>
+            <h1 class="text-2xl font-bold text-indigo-700">Submit New Claim</h1>
+        </div>
+
+        <mat-stepper orientation="vertical" linear>
+
+            <!-- Step 1: Claim Info -->
+            <mat-step label="Claim Information" [stepControl]="claimForm">
+                <mat-card class="p-6 mt-4">
+                    <form [formGroup]="claimForm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <mat-form-field class="w-full">
+                                <mat-label>Vehicle Number</mat-label>
+                                <input matInput formControlName="vehicleNumber">
+                                @if (claimForm.get('vehicleNumber')?.hasError('required')) {
+                                <mat-error>Required</mat-error>
+                                }
+                            </mat-form-field>
+
+                            <mat-form-field class="w-full">
+                                <mat-label>Chassis Number</mat-label>
+                                <input matInput formControlName="chassisNumber">
+                                @if (claimForm.get('chassisNumber')?.hasError('required')) {
+                                <mat-error>Required</mat-error>
+                                }
+                            </mat-form-field>
+
+                            <mat-form-field class="w-full">
+                                <mat-label>Accident Date</mat-label>
+                                <input matInput formControlName="accidentDate" type="date">
+                                @if (claimForm.get('accidentDate')?.hasError('required')) {
+                                <mat-error>Required</mat-error>
+                                }
+                            </mat-form-field>
+
+                            <mat-form-field class="w-full">
+                                <mat-label>Accident Location</mat-label>
+                                <input matInput formControlName="accidentLocation">
+                                @if (claimForm.get('accidentLocation')?.hasError('required')) {
+                                <mat-error>Required</mat-error>
+                                }
+                            </mat-form-field>
+                        </div>
+
+                        <div class="mt-4">
+                            <button mat-raised-button color="primary" [disabled]="claimForm.invalid || isSubmitting()"
+                                (click)="submitClaim()">
+                                @if (createdClaimId()) {
+                                <span>✅ Claim Created — Next Step</span>
+                                } @else {
+                                <span>Create Claim</span>
+                                }
+                            </button>
+                        </div>
+                    </form>
+                </mat-card>
+                <div class="mt-2">
+                    <button mat-button matStepperNext [disabled]="!createdClaimId()">Next</button>
+                </div>
+            </mat-step>
+
+            <!-- Step 2: Document Upload -->
+            <mat-step label="Upload Documents">
+                <mat-card class="p-6 mt-4">
+                    <div class="grid grid-cols-1 gap-4">
+                        @for (type of documentTypes; track type) {
+                        <div class="border rounded p-4 flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">{{ type }}</p>
+                                @if (getFileName(type)) {
+                                <p class="text-green-600 text-sm">✅ {{ getFileName(type) }}</p>
+                                } @else {
+                                <p class="text-gray-400 text-sm">No file selected</p>
+                                }
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="file" [id]="type" class="hidden" (change)="onFileChange($event, type)">
+                                <label [for]="type">
+                                    <button mat-stroked-button type="button"
+                                        onclick="this.closest('label').previousElementSibling.click()">
+                                        Choose File
+                                    </button>
+                                </label>
+                                <button mat-raised-button color="primary" [disabled]="!uploadedFiles[type]"
+                                    (click)="uploadFile(type)">
+                                    Upload
+                                </button>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </mat-card>
+                <div class="mt-2 flex gap-2">
+                    <button mat-button matStepperPrevious>Back</button>
+                    <button mat-button matStepperNext>Next</button>
+                </div>
+            </mat-step>
+
+            <!-- Step 3: Final Submit -->
+            <mat-step label="Submit for Analysis">
+                <mat-card class="p-6 mt-4 text-center">
+                    <mat-icon class="text-6xl text-indigo-500">assignment_turned_in</mat-icon>
+                    <h2 class="text-xl font-bold mt-4">Ready to Submit</h2>
+                    <p class="text-gray-500 mt-2">
+                        AI will analyze your documents and generate a fraud score.
+                    </p>
+                    <div class="mt-6 flex gap-4 justify-center">
+                        <button mat-button matStepperPrevious>Back</button>
+                        <button mat-raised-button color="primary" [disabled]="isSubmitting()" (click)="finalSubmit()">
+                            Submit for AI Analysis
+                        </button>
+                    </div>
+                </mat-card>
+            </mat-step>
+
+        </mat-stepper>
+    </div>
+</div>
