@@ -1,1 +1,97 @@
-<p>claim-list works!</p>
+<div class="min-h-screen bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow px-6 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-indigo-700">Admin — All Claims</h1>
+    <button mat-stroked-button color="warn" (click)="logout()">Logout</button>
+  </nav>
+
+  <div class="p-6">
+
+    <!-- Filter Buttons -->
+    <div class="flex gap-2 mb-6 flex-wrap">
+      @for (status of statuses; track status) {
+        <button mat-stroked-button
+          [color]="filterStatus() === status ? 'primary' : ''"
+          (click)="filterStatus.set(status)">
+          {{ status }}
+        </button>
+      }
+    </div>
+
+    <!-- Table -->
+    <mat-card>
+      <table mat-table [dataSource]="filteredClaims()" class="w-full">
+
+        <!-- Vehicle Number -->
+        <ng-container matColumnDef="vehicleNumber">
+          <th mat-header-cell *matHeaderCellDef>Vehicle</th>
+          <td mat-cell *matCellDef="let c">{{ c.vehicleNumber }}</td>
+        </ng-container>
+
+        <!-- Location -->
+        <ng-container matColumnDef="accidentLocation">
+          <th mat-header-cell *matHeaderCellDef>Location</th>
+          <td mat-cell *matCellDef="let c">{{ c.accidentLocation }}</td>
+        </ng-container>
+
+        <!-- Date -->
+        <ng-container matColumnDef="accidentDate">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let c">{{ c.accidentDate | date }}</td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="px-2 py-1 rounded-full text-xs font-semibold"
+              [class.bg-yellow-100]="c.status === 'PENDING'"
+              [class.text-yellow-700]="c.status === 'PENDING'"
+              [class.bg-green-100]="c.status === 'APPROVED'"
+              [class.text-green-700]="c.status === 'APPROVED'"
+              [class.bg-red-100]="c.status === 'REJECTED'"
+              [class.text-red-700]="c.status === 'REJECTED'"
+              [class.bg-blue-100]="c.status === 'REVIEW'"
+              [class.text-blue-700]="c.status === 'REVIEW'">
+              {{ c.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Fraud Score -->
+        <ng-container matColumnDef="fraudScore">
+          <th mat-header-cell *matHeaderCellDef>Fraud Score</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.fraudScore) {
+              <span class="font-bold"
+                [class.text-red-600]="c.fraudScore > 70"
+                [class.text-yellow-500]="c.fraudScore > 40 && c.fraudScore <= 70"
+                [class.text-green-600]="c.fraudScore <= 40">
+                {{ c.fraudScore }}%
+              </span>
+            } @else {
+              <span class="text-gray-400">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let c">
+            <a [routerLink]="['/admin/claims', c.id]">
+              <button mat-icon-button color="primary">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card>
+
+  </div>
+</div>
