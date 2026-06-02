@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
 
@@ -56,7 +57,8 @@ public class ClaimController {
     @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR')")
     public ResponseEntity<ApiResponse<Claim>> updateStatus(
             @PathVariable Long id,
-            @RequestParam Claim.ClaimStatus status) {
+            @RequestBody Map<String, String> body) {
+        Claim.ClaimStatus status = Claim.ClaimStatus.valueOf(body.get("status"));
         return ResponseEntity.ok(
                 ApiResponse.success(claimService.updateClaimStatus(id, status), "Status updated successfully"));
     }
