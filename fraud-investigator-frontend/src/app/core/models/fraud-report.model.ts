@@ -1,4 +1,3 @@
-import { Claim } from './claim.model';
 import { ClaimDocument } from './document.model';
 
 export type Severity = 'HIGH' | 'MEDIUM' | 'LOW';
@@ -11,10 +10,12 @@ export interface FraudFlag {
 }
 
 export interface FraudReport {
-  claim: Claim;
-  fraudScore: number;
-  riskLevel: 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
-  flags: FraudFlag[];
-  aiAnalysis: string;
-  documents: ClaimDocument[];
+  claim: any;
+  fraudScore?: number;
+  riskLevel?: string;
+  fraudFlags: FraudFlag[];
+  totalFlags: number;
+  highSeverityFlags: number;
+  recommendation: string;
+  documents?: ClaimDocument[];
 }

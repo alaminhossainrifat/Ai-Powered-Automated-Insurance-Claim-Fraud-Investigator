@@ -52,7 +52,7 @@ export const routes: Routes = [
       {
         path: 'reports/:id',
         loadComponent: () => import('./features/admin/fraud-report/fraud-report')
-          .then(m => m.FraudReport)
+          .then(m => m.FraudReportComponent)
       }
     ]
   },

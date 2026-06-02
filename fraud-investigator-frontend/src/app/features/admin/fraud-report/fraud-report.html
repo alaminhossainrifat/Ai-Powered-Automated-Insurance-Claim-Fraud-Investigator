@@ -1,1 +1,120 @@
-<p>fraud-report works!</p>
+<div class="min-h-screen bg-gray-100 p-6">
+    <div class="max-w-5xl mx-auto">
+
+        <!-- Header -->
+        <div class="flex items-center gap-4 mb-6">
+            <a routerLink="/admin/claims">
+                <button mat-icon-button>
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+            </a>
+            <h1 class="text-2xl font-bold text-indigo-700">Fraud Investigation Report</h1>
+        </div>
+
+        @if (isLoading()) {
+        <div class="text-center py-12 text-gray-400">Loading report...</div>
+        }
+
+        @if (report(); as r) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Fraud Score -->
+            <mat-card class="p-6 text-center">
+                <h2 class="text-lg font-bold mb-4">Fraud Score</h2>
+                <mat-divider class="mb-6" />
+                <div class="text-7xl font-bold mb-2" [class.text-red-600]="r.claim.fraudScore > 70"
+                    [class.text-yellow-500]="r.claim.fraudScore > 40 && r.claim.fraudScore <= 70"
+                    [class.text-green-600]="r.claim.fraudScore <= 40">
+                    {{ r.claim.fraudScore }}%
+                </div>
+                <p class="text-lg font-semibold mb-4" [class.text-red-600]="r.recommendation === 'HIGH'"
+                    [class.text-yellow-500]="r.recommendation === 'MEDIUM'"
+                    [class.text-green-600]="r.recommendation === 'LOW' || r.recommendation === 'NONE'">
+                    {{ r.recommendation }} RISK
+                </p>
+                <mat-progress-bar [value]="r.claim.fraudScore" [color]="r.claim.fraudScore > 70 ? 'warn' : 'primary'"
+                    class="mt-2" />
+            </mat-card>
+
+            <!-- Fraud Flags -->
+            <mat-card class="p-6">
+                <h2 class="text-lg font-bold mb-4">Detected Fraud Flags</h2>
+                <mat-divider class="mb-4" />
+                @if (r.fraudFlags && r.fraudFlags.length === 0) {
+                <p class="text-gray-400 text-center py-6">No fraud flags detected</p>
+                }
+                @for (flag of r.fraudFlags ?? []; track flag.id) {
+                <div class="flex items-start gap-3 mb-3 p-3 rounded border-l-4"
+                    [class.border-red-500]="flag.severity === 'HIGH'" [class.bg-red-50]="flag.severity === 'HIGH'"
+                    [class.border-yellow-500]="flag.severity === 'MEDIUM'"
+                    [class.bg-yellow-50]="flag.severity === 'MEDIUM'" [class.border-blue-400]="flag.severity === 'LOW'"
+                    [class.bg-blue-50]="flag.severity === 'LOW'">
+                    <mat-icon class="text-sm mt-1" [class.text-red-500]="flag.severity === 'HIGH'"
+                        [class.text-yellow-500]="flag.severity === 'MEDIUM'"
+                        [class.text-blue-400]="flag.severity === 'LOW'">
+                        warning
+                    </mat-icon>
+                    <div>
+                        <p class="font-semibold text-sm">{{ flag.flagType }}</p>
+                        <p class="text-gray-600 text-xs mt-1">{{ flag.description }}</p>
+                        <span class="text-xs font-bold" [class.text-red-500]="flag.severity === 'HIGH'"
+                            [class.text-yellow-500]="flag.severity === 'MEDIUM'"
+                            [class.text-blue-400]="flag.severity === 'LOW'">
+                            {{ flag.severity }}
+                        </span>
+                    </div>
+                </div>
+                }
+            </mat-card>
+
+            <!-- AI Analysis -->
+            <mat-card class="p-6 md:col-span-2">
+                <h2 class="text-lg font-bold mb-4">AI Analysis</h2>
+                <mat-divider class="mb-4" />
+                <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ r.claim.fraudReasoning }}</p>
+            </mat-card>
+
+            <!-- Claim Info -->
+            <mat-card class="p-6 md:col-span-2">
+                <h2 class="text-lg font-bold mb-4">Claim Summary</h2>
+                <mat-divider class="mb-4" />
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Vehicle</p>
+                        <p class="font-semibold">{{ r.claim.vehicleNumber }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Chassis</p>
+                        <p class="font-semibold">{{ r.claim.chassisNumber }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Location</p>
+                        <p class="font-semibold">{{ r.claim.accidentLocation }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Date</p>
+                        <p class="font-semibold">{{ r.claim.accidentDate }}</p>
+                    </div>
+                </div>
+            </mat-card>
+
+            <!-- Action Buttons -->
+            <mat-card class="p-6 md:col-span-2">
+                <div class="flex gap-4 justify-end">
+                    <button mat-raised-button color="warn" (click)="updateStatus('REJECTED')">
+                        ❌ Reject
+                    </button>
+                    <button mat-stroked-button (click)="updateStatus('REVIEW')">
+                        🔍 Manual Review
+                    </button>
+                    <button mat-raised-button color="primary" (click)="updateStatus('APPROVED')">
+                        ✅ Approve
+                    </button>
+                </div>
+            </mat-card>
+
+        </div>
+        }
+
+    </div>
+</div>
