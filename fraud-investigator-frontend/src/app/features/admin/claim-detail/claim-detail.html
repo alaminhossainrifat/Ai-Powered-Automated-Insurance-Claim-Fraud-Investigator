@@ -70,7 +70,7 @@
         </mat-card>
 
         <!-- Documents -->
-        <mat-card class="p-6">
+        <!-- <mat-card class="p-6">
           <h2 class="text-lg font-bold mb-4">Uploaded Documents</h2>
           <mat-divider class="mb-4"/>
           @if (documents().length === 0) {
@@ -100,7 +100,7 @@
               }
             </div>
           }
-        </mat-card>
+        </mat-card> -->
 
         <!-- Action Buttons -->
         <mat-card class="p-6">
@@ -113,9 +113,9 @@
             <button mat-raised-button color="primary" (click)="updateStatus('APPROVED')">
               ✅ Approve
             </button>
-            <button mat-stroked-button (click)="updateStatus('REVIEW')">
+            <!-- <button mat-stroked-button (click)="updateStatus('REVIEW')">
               🔍 Manual Review
-            </button>
+            </button> -->
             <button mat-raised-button color="warn" (click)="updateStatus('REJECTED')">
               ❌ Reject
             </button>
